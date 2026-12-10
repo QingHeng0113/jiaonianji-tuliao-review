@@ -5,7 +5,8 @@
   "type": "module",
   "description": "《胶黏剂与涂料》第2版 复习站（提纲+4套模拟卷）",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "check": "node check.mjs"
   },
   "dependencies": {
     "marked": "^18.4.1",

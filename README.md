@@ -12,6 +12,10 @@
 
 GitHub Pages：<https://qingheng0113.github.io/jiaonianji-tuliao-review/>
 
+## 手机访问（扫码）
+
+![复习站二维码](qr.png)
+
 ## 文件说明
 
 - `index.html` —— 站点本体（单文件，含全部内容，由构建生成）

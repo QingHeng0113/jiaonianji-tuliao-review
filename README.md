@@ -25,6 +25,7 @@ GitHub Pages：<https://qingheng0113.github.io/jiaonianji-tuliao-review/>
 - `复习提纲.md` —— 复习提纲源文件（含卷一）
 - `模拟卷补充.md` —— 卷二~卷四源文件
 - `示例题.md` —— 分题型示例题精讲（含示例练习题库）
+- `qrcode-plain.png` / `share-qrcode.svg|png` —— 分享用静态二维码（`npm run qr` 重新生成）
 - `parse.mjs` —— 题库/名词/数字/简答的模板解析模块
 - `app.js` —— 页面互动脚本（刷题、计算器、卡片、深色模式）
 - `build.mjs` —— 把 Markdown 渲染成 index.html 的构建脚本

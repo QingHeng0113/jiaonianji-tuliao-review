@@ -1,0 +1,14 @@
+{
+  "name": "jiaonianji-tuliao-review",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "《胶黏剂与涂料》第2版 复习站（提纲+4套模拟卷）",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "marked": "^18.4.1",
+    "qrcode": "^1.5.4"
+  }
+}

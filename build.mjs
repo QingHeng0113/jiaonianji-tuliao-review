@@ -158,6 +158,7 @@ function walkSegments(md, handler) {
 
 const OUTLINE_IDS = [
   ['0. 优先级与分值策略', 'nav-priority'],
+  ['课件总复习大纲对照清单', 'nav-syllabus'],
   ['第1篇 胶黏剂', 'nav-adhesive'],
   ['第2篇 涂料', 'nav-coating'],
   ['六、范围外速查', 'nav-extra']
@@ -389,12 +390,13 @@ const qrHtml = hasQr ? '<div class="qr"><img src="qr.png" alt="二维码"></div>
 
 const navArr = [
   ['#nav-priority', '复习策略'],
+  ['#nav-syllabus', '大纲对照'],
   ['#nav-adhesive', '胶黏剂篇'],
   ['#nav-coating', '涂料篇'],
   ['#nav-terms', '名词解释'],
   ['#nav-qa', '简答题'],
   ['#nav-numbers', '数字速记'],
-  ['#nav-calc', '计算模板'],
+  ['#nav-calc', '计算题'],
   ['#nav-quiz', '互动练习'],
   ['#nav-sample', '示例题'],
   ['#nav-exam', '卷一'],

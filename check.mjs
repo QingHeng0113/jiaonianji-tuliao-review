@@ -1,7 +1,7 @@
 // 临时构建产物自检脚本：node check.mjs
 import { readFileSync } from 'fs';
 const html = readFileSync('index.html', 'utf8');
-const must = ['id="fcGrid"', 'id="fcSearch"', 'class="cloze"', 'class="hole"', 'id="calc-uf"', 'id="calc-pu"', 'id="quizApp"', 'id="nav-quiz"', 'id="nav-sample"', 'id="nav-terms"', 'id="nav-qa"', 'id="nav-numbers"', 'id="nav-calc"', 'id="nav-exam"', 'id="exam2"', 'id="exam3"', 'id="exam4"', 'details class="answer"'];
+const must = ['id="fcGrid"', 'id="fcSearch"', 'class="cloze"', 'class="hole"', 'id="calc-uf"', 'id="calc-pu"', 'id="quizApp"', 'id="nav-quiz"', 'id="nav-sample"', 'id="nav-terms"', 'id="nav-qa"', 'id="nav-numbers"', 'id="nav-calc"', 'id="nav-exam"', 'id="exam2"', 'id="exam3"', 'id="exam4"', 'id="nav-sprint"', 'id="sprint-paper"', 'details class="answer"'];
 const missing = must.filter(m => html.indexOf(m) < 0);
 console.log('组件检查：', missing.length ? '缺失 ' + missing.join(', ') : '全部通过');
 // 解析注入的 QUIZ
@@ -20,6 +20,7 @@ quiz.decks.forEach(d => d.questions.forEach(q => {
 }));
 console.log('数据检查：', bad.length ? bad.join('; ') : '全部通过');
 // 抽查两个计算题答案文本
-const s1 = quiz.decks[1].questions.filter(q => q.type === 'calc');
-console.log('卷一计算1步骤：', s1[0].steps);
-console.log('卷一计算2步骤：', s1[1].steps);
+const exam1Deck = quiz.decks.find(d => d.id === 'exam1');
+const s1 = exam1Deck ? exam1Deck.questions.filter(q => q.type === 'calc') : [];
+if (s1[0]) console.log('卷一计算1步骤：', s1[0].steps);
+if (s1[1]) console.log('卷一计算2步骤：', s1[1].steps);

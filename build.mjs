@@ -211,6 +211,30 @@ let sampleHtml = sampleA.trim() ? marked.parse(sampleA, { gfm: true }) : '';
 sampleHtml = sampleHtml.replace('<h1>', '<h1 id="nav-sample">');
 const sampleExam = sampleQuizMd.trim() ? parseExam(sampleQuizMd, { termList: terms }) : null;
 
+/* ---------- 5.5 冲刺模块（分题型押题 + 考前卷） ---------- */
+const sprintMd = readFileSync('冲刺预测.md', 'utf8');
+const SPRINT_SECTIONS = {
+  '冲刺·填空题专项': { id: 'sprint-fill', title: '冲刺·填空' },
+  '冲刺·判断题专项': { id: 'sprint-judge', title: '冲刺·判断' },
+  '冲刺·名词解释专项': { id: 'sprint-term', title: '冲刺·名词' },
+  '冲刺·问答题专项': { id: 'sprint-qa', title: '冲刺·问答' },
+  '冲刺·计算题专项': { id: 'sprint-calc', title: '冲刺·计算' },
+  '冲刺押题卷（考前最后一卷）': { id: 'sprint-paper', title: '冲刺押题卷' }
+};
+const sprintDecks = [];
+function sprintHandler(head, body) {
+  if (!head) return body.trim() ? marked.parse(body, { gfm: true }) : '';
+  const t = plain(head.replace(/^#+ */, '')).trim();
+  const cfg = SPRINT_SECTIONS[t];
+  if (cfg) {
+    sprintDecks.push({ id: cfg.id, title: cfg.title, exam: parseExam(head + NL + body, { termList: terms }) });
+    return '<h2 id="' + cfg.id + '">' + esc(t) + '</h2>' + wrapAnswers(marked.parse(body, { gfm: true }));
+  }
+  return marked.parse(head + NL + body, { gfm: true });
+}
+let sprintHtml = walkSegments(sprintMd, sprintHandler);
+sprintHtml = sprintHtml.replace('<h1>', '<h1 id="nav-sprint">');
+
 /* ---------- 6. 组装刷题题库 ---------- */
 function deckQuestions(deckId, deckTitle, ex) {
   const qs = [];
@@ -236,6 +260,7 @@ function deckQuestions(deckId, deckTitle, ex) {
   return qs;
 }
 const decks = [];
+sprintDecks.forEach(e => decks.push({ id: e.id, title: e.title, desc: '考前冲刺', questions: deckQuestions(e.id, e.title, e.exam) }));
 if (sampleExam) decks.push({ id: 'sample', title: '示例练习', desc: '分题型精讲配套', questions: deckQuestions('sample', '示例练习', sampleExam) });
 if (exam1) decks.push({ id: 'exam1', title: '模拟卷一', desc: '综合', questions: deckQuestions('exam1', '模拟卷一', exam1) });
 extraExams.forEach(e => decks.push({ id: e.id, title: e.title, desc: e.desc, questions: deckQuestions(e.id, e.title, e.exam) }));
@@ -246,6 +271,7 @@ const quizJson = JSON.stringify({ decks: decks }).replace(/</g, BS + 'u003c');
 const warns = [];
 [{ name: '示例练习', ex: sampleExam }, { name: '模拟卷一', ex: exam1 }]
   .concat(extraExams.map(e => ({ name: e.title, ex: e.exam })))
+  .concat(sprintDecks.map(e => ({ name: e.title, ex: e.exam })))
   .forEach(pe => {
     if (!pe.ex) return;
     pe.ex.fill.forEach(q => { if (!q.ok) warns.push(pe.name + ' 填空' + q.num + '：空数' + q.need + ' ≠ 答案数' + q.blanks.length); });
@@ -389,6 +415,7 @@ const hasQr = existsSync('qr.png');
 const qrHtml = hasQr ? '<div class="qr"><img src="qr.png" alt="二维码"></div><div>手机扫码直接打开本站</div>' : '';
 
 const navArr = [
+  ['#nav-sprint', '冲刺'],
   ['#nav-priority', '复习策略'],
   ['#nav-syllabus', '大纲对照'],
   ['#nav-adhesive', '胶黏剂篇'],
@@ -411,7 +438,7 @@ const navLinks = navArr.map(x => '<a href="' + x[0] + '">' + x[1] + '</a>').join
 const quizShell =
   '<section id="nav-quiz" class="quiz-section content">' +
   '<h2>互动练习 · 刷题模式</h2>' +
-  '<p class="quiz-hint">先在下方选题库和题型 → 逐题作答（判断/填空自动判分，名词/问答/计算先自查再对照要点）→ 进度、错题、标记自动保存在本机浏览器。数据来自四套模拟卷 + 示例题库。</p>' +
+  '<p class="quiz-hint">先在下方选题库和题型 → 逐题作答（判断/填空自动判分，名词/问答/计算先自查再对照要点）→ 进度、错题、标记自动保存在本机浏览器。数据来自冲刺专项与押题卷、四套模拟卷 + 示例题库。</p>' +
   '<div id="quizApp"></div>' +
   '</section>';
 
@@ -419,17 +446,18 @@ const html =
   '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<title>胶黏剂与涂料(第2版)复习站</title><style>' + CSS + '</style></head><body>' +
   '<header class="hero"><h1>《胶黏剂与涂料》第2版 · 复习站</h1><p>顾继友 主编 · 中国林业出版社 2012 · ISBN 978-7-5038-6719-4</p>' +
-  '<div class="chips"><span class="chip">考试范围：<b>1、2、3、4、5、6、8、11章 + 13章 + 14.1~14.3、14.5~14.7、14.9</b></span><span class="chip">题型：<b>填空4×5 · 判断10×1 · 名词5×2 · 问答4×10 · 计算2×10</b></span><span class="chip">互动：<b>刷题 ' + totalQ + ' 题 · 计算器 · 名词卡片 · 示例题精讲</b></span></div></header>' +
+  '<div class="chips"><span class="chip">考试范围：<b>1、2、3、4、5、6、8、11章 + 13章 + 14.1~14.3、14.5~14.7、14.9</b></span><span class="chip">题型：<b>填空4×5 · 判断10×1 · 名词5×2 · 问答4×10 · 计算2×10</b></span><span class="chip">互动：<b>刷题 ' + totalQ + ' 题 · 冲刺押题 · 计算器 · 名词卡片</b></span></div></header>' +
   '<nav class="bar">' + navLinks + '</nav>' +
   '<div class="wrap"><div class="btns">' +
+  '<button data-go="nav-sprint">⚡ 考前冲刺</button>' +
   '<button data-go="nav-quiz">🚀 开始刷题</button>' +
   '<button class="ghost" data-go="calc-uf">🧮 打开计算器</button>' +
   '<button class="ghost" onclick="setAll(true)">全部展开答案</button>' +
   '<button class="ghost" onclick="setAll(false)">全部收起答案</button>' +
   '<button class="ghost" onclick="window.print()">打印 / 存PDF</button>' +
   '<button class="ghost" onclick="toggleTheme()">🌙 深色模式</button>' +
-  '</div><div class="content">' + quizShell + outlineHtml + sampleHtml + extraHtml + '</div></div>' +
-  '<footer>' + qrHtml + '<p>本站为个人复习笔记（内容为原创整理，教材版权归出版社所有）· <a href="' + repoUrl + '">GitHub仓库</a> · <a href="复习提纲.md">复习提纲.md</a> · <a href="模拟卷补充.md">模拟卷补充.md</a> · <a href="示例题.md">示例题.md</a></p></footer>' +
+  '</div><div class="content">' + sprintHtml + quizShell + outlineHtml + sampleHtml + extraHtml + '</div></div>' +
+  '<footer>' + qrHtml + '<p>本站为个人复习笔记（内容为原创整理，教材版权归出版社所有）· <a href="' + repoUrl + '">GitHub仓库</a> · <a href="复习提纲.md">复习提纲.md</a> · <a href="模拟卷补充.md">模拟卷补充.md</a> · <a href="示例题.md">示例题.md</a> · <a href="冲刺预测.md">冲刺预测.md</a></p></footer>' +
   '<script>window.QUIZ=' + quizJson + ';</script>' +
   '<script>' + appSrc + '</script>' +
   '</body></html>';

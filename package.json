@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "《胶黏剂与涂料》第2版 复习站（提纲+4套模拟卷）",
+  "description": "《胶黏剂与涂料》第2版 复习站（提纲+4套模拟卷+冲刺押题）",
   "scripts": {
     "build": "node build.mjs",
     "check": "node check.mjs",
